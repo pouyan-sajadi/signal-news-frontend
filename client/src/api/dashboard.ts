@@ -26,7 +26,10 @@ export type Prediction = {
   volume: number
   category: string
   url: string | null
+  outcome?: string
+  change24hPoints?: number
 }
+export type PredictionSource = 'PredictionScan' | 'Manifold'
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -134,7 +137,7 @@ function getProductHuntLeaderboard(value: unknown): ProductHuntLeaderboard | nul
   return ranked.size ? { date, launches: [...ranked.values()].sort((a, b) => a.rank - b.rank) } : null
 }
 
-function getPredictions(value: unknown): Prediction[] {
+function getManifoldPredictions(value: unknown): Prediction[] {
   const dataset = record(list(record(value).datasets)[0])
   return list(dataset.data).flatMap(entry => {
     const row = record(entry)
@@ -149,6 +152,24 @@ function getPredictions(value: unknown): Prediction[] {
       volume,
       category: label(row.category) || 'Other',
       url: webUrl(row.url),
+    }]
+  })
+}
+
+function getPredictionScanMarkets(value: unknown): Prediction[] {
+  return list(value).flatMap(entry => {
+    const row = record(entry)
+    const question = label(row.question)
+    const outcome = label(row.outcome)
+    const probability = nonNegative(row.probability)
+    const volume = nonNegative(row.volume_24h_usd)
+    const url = webUrl(row.url)
+    if (!question || !outcome || probability === null || probability > 1 || volume === null || !url) return []
+    const change = row.change_24h_points
+    return [{
+      question, outcome, probability: probability * 100, volume, url,
+      category: label(row.category) || 'Other',
+      change24hPoints: typeof change === 'number' && Math.abs(change) <= 100 ? change : undefined,
     }]
   })
 }
@@ -172,6 +193,11 @@ function adaptSnapshot(response: unknown) {
       : []
   })
   const rawDate = label(root.created_at)
+  const predictionScan = Array.isArray(pulse.prediction_markets)
+  const predictions = predictionScan
+    ? getPredictionScanMarkets(pulse.prediction_markets)
+    : getManifoldPredictions(pulse.manifold_predictions_bubble_plot)
+  const predictionSource: PredictionSource | null = predictionScan ? 'PredictionScan' : predictions.length ? 'Manifold' : null
 
   return {
     marketDeepDive: parseMarketDeepDive(pulse.market_deep_dive),
@@ -180,7 +206,8 @@ function adaptSnapshot(response: unknown) {
     productHuntLeaderboard: getProductHuntLeaderboard(pulse.product_hunt_leaderboard),
     hotTopics,
     keywords,
-    predictions: getPredictions(pulse.manifold_predictions_bubble_plot),
+    predictions,
+    predictionSource,
     createdAt: rawDate && !Number.isNaN(new Date(rawDate).getTime()) ? rawDate : null,
   }
 }

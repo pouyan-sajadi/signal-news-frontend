@@ -1,11 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import type { Prediction } from '@/api/dashboard'
+import type { Prediction, PredictionSource } from '@/api/dashboard'
 import { chartScale, compactCount, count } from './chartScale'
 
 const probabilityTicks = [0, 25, 50, 75, 100]
 const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 const percent = (value: number) => percentage.format(value / 100)
+const pointChange = new Intl.NumberFormat('en', { maximumFractionDigits: 1, signDisplay: 'exceptZero' })
 
 const categoryStyles: Record<string, { name: string; color: string }> = {
   AI: { name: 'AI', color: '#325ac7' },
@@ -40,7 +41,7 @@ function getCategories(markets: Prediction[]) {
     }))
 }
 
-export function MarketPredictions({ predictions }: { predictions: Prediction[] }) {
+export function MarketPredictions({ predictions, source }: { predictions: Prediction[]; source: PredictionSource | null }) {
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set())
   const [selectedMarket, setSelectedMarket] = useState<Prediction>()
   const ranked = [...predictions].sort((a, b) => b.volume - a.volume)
@@ -52,6 +53,9 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
   const scale = chartScale(ranked[0]?.volume ?? 0)
   const marketDetails = new Map(categories.map(category => [category.category, category]))
   const totalVolume = shownCategories.reduce((sum, group) => sum + group.volume, 0)
+  const predictionScan = source === 'PredictionScan'
+  const volumeLabel = predictionScan ? '24h trading volume (USD)' : 'Trading volume'
+  const probabilityLabel = predictionScan ? 'Market-implied probability' : 'Chance of Yes'
   const closestToEven = shown.reduce<Prediction | undefined>((closest, market) => {
     if (!closest || Math.abs(market.probability - 50) < Math.abs(closest.probability - 50)) return market
     return closest
@@ -94,8 +98,8 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
         <>
           <div className="predictions-layout">
             <div className="prediction-figure">
-              <p className="axis-title">Trading volume</p>
-              <div className="market-plot" role="group" aria-label="Manifold markets by Yes probability and trading volume">
+              <p className="axis-title">{volumeLabel}</p>
+              <div className="market-plot" role="group" aria-label={`Markets by ${probabilityLabel.toLowerCase()} and ${volumeLabel.toLowerCase()}`}>
                 {scale.ticks.map(tick => (
                   <div className="y-gridline" key={tick} aria-hidden="true" style={{ bottom: `${tick / scale.max * 100}%` }}>
                     <span>{compactCount(tick)}</span>
@@ -114,13 +118,13 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
                       bottom: `${market.volume / scale.max * 100}%`,
                     }}
                     onClick={() => setSelectedMarket(market)} aria-pressed={selected === market}
-                    aria-label={`${market.question} ${market.category}, ${percent(market.probability)} Yes, ${count.format(Math.round(market.volume))} trading volume`}
+                    aria-label={`${market.question} ${market.category}, ${percent(market.probability)} ${market.outcome ?? 'Yes'}, ${count.format(Math.round(market.volume))} ${volumeLabel.toLowerCase()}`}
                     title={market.question}>
                     <span aria-hidden="true" />
                   </button>
                 ))}
               </div>
-              <p className="axis-title probability-axis">Chance of Yes</p>
+              <p className="axis-title probability-axis">{probabilityLabel}</p>
             </div>
 
             <div className="market-detail">
@@ -145,8 +149,10 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
               <div aria-live="polite" className="market-readout">
                 <h4>{selected.question}</h4>
                 <dl>
-                  <div><dt>Chance of Yes</dt><dd>{percent(selected.probability)}</dd></div>
-                  <div><dt>Trading volume</dt><dd>{count.format(Math.round(selected.volume))}</dd></div>
+                  <div><dt>{probabilityLabel}</dt><dd>{percent(selected.probability)}</dd></div>
+                  <div><dt>{volumeLabel}</dt><dd>{count.format(Math.round(selected.volume))}</dd></div>
+                  {selected.outcome && selected.outcome !== 'Yes' && <div><dt>Outcome</dt><dd>{selected.outcome}</dd></div>}
+                  {selected.change24hPoints !== undefined && <div><dt>24h change</dt><dd>{pointChange.format(selected.change24hPoints)} pp</dd></div>}
                 </dl>
                 <div className="market-odds-track" aria-hidden="true">
                   <span style={{ width: `${selected.probability}%`, background: marketDetails.get(selected.category)!.color }} />
@@ -158,7 +164,7 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
                   </p>
                 )}
               </div>
-              {selected.url && <a href={selected.url} target="_blank" rel="noopener noreferrer">View on Manifold <ArrowUpRight size={15} aria-hidden="true" /></a>}
+              {selected.url && source && <a href={selected.url} target="_blank" rel="noopener noreferrer">View on {source} <ArrowUpRight size={15} aria-hidden="true" /></a>}
             </div>
           </div>
 
@@ -182,7 +188,7 @@ export function MarketPredictions({ predictions }: { predictions: Prediction[] }
                 <span>Highest volume</span><strong>{compactCount(highestVolume.volume)}</strong>
               </button>
               <button type="button" onClick={() => setSelectedMarket(closestToEven)} aria-pressed={selected === closestToEven}>
-                <span>Closest to 50%</span><strong>{percent(closestToEven.probability)} Yes</strong>
+                <span>Closest to 50%</span><strong>{percent(closestToEven.probability)}{predictionScan ? '' : ' Yes'}</strong>
               </button>
             </div>
           </div>

@@ -120,8 +120,8 @@ export function Dashboard({ onReady }: { onReady: (ready: boolean) => void }) {
               <ProductHuntInsights categories={snapshot.launchCategories} />
             </DashboardPanel>
             <div className="scan-wide">
-              <DashboardPanel title="Prediction markets" hint="Manifold">
-                <MarketPredictions predictions={snapshot.predictions} />
+            <DashboardPanel title="Prediction markets" hint={snapshot.predictionSource === 'PredictionScan' ? 'Polymarket via PredictionScan' : snapshot.predictionSource ?? undefined}>
+              <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
               </DashboardPanel>
             </div>
             <DashboardPanel title="Headlines">
