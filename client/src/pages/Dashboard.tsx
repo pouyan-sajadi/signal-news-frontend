@@ -1,12 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
-import { getDashboardData, type NewsBriefStory } from '@/api/dashboard'
+import type { DashboardSnapshot, NewsBriefStory } from '@/api/dashboard'
 import { GitHubTrending } from '@/components/dashboard/GitHubTrending'
 import { MarketDeepDiveCard } from '@/components/dashboard/MarketDeepDiveCard'
 import { MarketPredictions } from '@/components/dashboard/MarketPredictions'
 import { ProductHuntInsights, ProductHuntTopLaunches } from '@/components/dashboard/ProductHuntInsights'
-
-type Snapshot = Awaited<ReturnType<typeof getDashboardData>>
 
 function DashboardPanel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -46,7 +44,7 @@ function StoryList({ stories }: { stories: NewsBriefStory[] }) {
   )
 }
 
-function KeywordBars({ keywords }: { keywords: Snapshot['keywords'] }) {
+function KeywordBars({ keywords }: { keywords: DashboardSnapshot['keywords'] }) {
   if (!keywords.length) return <p className="module-empty">No topic scores in this update.</p>
 
   return (
@@ -71,23 +69,8 @@ function DashboardDate({ createdAt }: { createdAt: string | null }) {
   return <time className="scan-updated" dateTime={createdAt}>{import.meta.env.DEV ? 'Preview · ' : ''}{date}</time>
 }
 
-export function Dashboard({ onReady }: { onReady: (ready: boolean) => void }) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
-  const [loadFailed, setLoadFailed] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    getDashboardData()
-      .then(result => { if (active) setSnapshot(result) })
-      .catch(() => { if (active) setLoadFailed(true) })
-    return () => { active = false }
-  }, [])
-
+export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapshot | null; loadFailed: boolean }) {
   const isLoading = !snapshot && !loadFailed
-
-  useEffect(() => {
-    if (!isLoading) onReady(true)
-  }, [isLoading, onReady])
 
   return (
     <div className="signal-page">

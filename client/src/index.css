@@ -261,6 +261,26 @@
 .search-form-wrap { max-width: 760px; margin-inline: auto; }
 .search-section textarea, .search-section input { font-size: 16px; }
 .search-section button { min-height: 44px; }
+.report-suggestions > p { margin-bottom: 6px; color: #52606b; font-size: 13px; font-weight: 600; }
+.report-suggestions > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 8px; }
+.report-suggestions button {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 10px;
+  border: 1px solid #dce4ee;
+  border-radius: 6px;
+  background: #f5f8fc;
+  color: var(--navy);
+  text-align: start;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.report-suggestions button:not(:disabled):hover { border-color: #91aace; background: #edf3fc; }
+.report-suggestions button svg { flex: none; align-self: start; margin-top: 2px; color: #3654a1; }
 :focus-visible { outline: 3px solid #2456d8 !important; outline-offset: 3px; }
 .home-flow section[tabindex="-1"]:focus { outline: none !important; }
 

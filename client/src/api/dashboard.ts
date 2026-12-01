@@ -184,6 +184,12 @@ function adaptSnapshot(response: unknown) {
     const summary = label(topic.summary)
     return title && summary ? [{ title, summary, sources: getNewsBriefSources(topic.sources) }] : []
   })
+  const reportTopicThemes = list(cloud.report_topic_themes).flatMap(entry => {
+    const theme = record(entry)
+    const title = label(theme.topic)
+    const sources = getNewsBriefSources(theme.sources)
+    return title && sources.length >= 2 ? [{ title, sources }] : []
+  })
   const keywords = list(cloud.keywords).flatMap(entry => {
     const keyword = record(entry)
     const word = label(keyword.text)
@@ -205,6 +211,7 @@ function adaptSnapshot(response: unknown) {
     launchCategories: getLaunchCategories(pulse.product_hunt_tag_connections),
     productHuntLeaderboard: getProductHuntLeaderboard(pulse.product_hunt_leaderboard),
     hotTopics,
+    reportTopicThemes,
     keywords,
     predictions,
     predictionSource,
@@ -212,15 +219,22 @@ function adaptSnapshot(response: unknown) {
   }
 }
 
+export type DashboardSnapshot = ReturnType<typeof adaptSnapshot>
+
 export async function getDashboardData() {
   if (import.meta.env.DEV) {
-    const [{ default: fixture }, { default: leaderboard }] = await Promise.all([
+    const [{ default: fixture }, { default: leaderboard }, { default: reportTopicThemes }] = await Promise.all([
       import('@/data/pulse-fixture-2026-11-18.json'),
       import('@/data/product-hunt-leaderboard-fixture-2026-11-18.json'),
+      import('@/data/report-topic-themes-fixture-2026-11-18.json'),
     ])
     return adaptSnapshot({
       ...fixture,
-      pulse_data: { ...fixture.pulse_data, product_hunt_leaderboard: leaderboard },
+      pulse_data: {
+        ...fixture.pulse_data,
+        product_hunt_leaderboard: leaderboard,
+        news_word_cloud: { ...fixture.pulse_data.news_word_cloud, report_topic_themes: reportTopicThemes },
+      },
     })
   }
 
