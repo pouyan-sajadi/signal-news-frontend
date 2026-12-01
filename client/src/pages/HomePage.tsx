@@ -3,6 +3,8 @@ import { useNavigate, useOutletContext, useLocation, useNavigationType } from "r
 import { Dashboard } from "./Dashboard"
 import { HeroSection } from "../components/home/HeroSection"
 import { TopSearchSection } from "../components/home/TopSearchSection";
+import { getDashboardData, type DashboardSnapshot } from '@/api/dashboard'
+import { selectReportTopics } from '@/lib/reportTopics'
 
 import { reportSteps, ReportSearchError, startReport, waitForReport } from "../api/reports"
 import type { ReportStep } from "../api/reports"
@@ -68,11 +70,20 @@ export function HomePage() {
   const { setReportCount } = useOutletContext<OutletContext>();
   const location = useLocation()
   const navigationType = useNavigationType()
-  const [dashboardReady, setDashboardReady] = useState(false)
+  const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null)
+  const [dashboardLoadFailed, setDashboardLoadFailed] = useState(false)
   const anchor = location.hash.slice(1)
   const focusReportTopic = anchor === 'top-search-section' && location.state?.focusReportTopic === true
   const contentAboveAnchorCanShift = anchor === 'dashboard-section' || anchor === 'top-search-section'
-  const canScrollToAnchor = focusReportTopic || dashboardReady || !contentAboveAnchorCanShift
+  const canScrollToAnchor = focusReportTopic || snapshot !== null || dashboardLoadFailed || !contentAboveAnchorCanShift
+
+  useEffect(() => {
+    let active = true
+    getDashboardData()
+      .then(result => { if (active) setSnapshot(result) })
+      .catch(() => { if (active) setDashboardLoadFailed(true) })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     if (!canScrollToAnchor) return
@@ -169,13 +180,19 @@ export function HomePage() {
     setPendingReport(null)
   }
 
+  const handleTopicChange = (nextTopic: string) => {
+    setTopic(nextTopic)
+    setSearchError('')
+  }
+
   return (
     <div className="home-flow">
       <HeroSection />
-      <Dashboard onReady={setDashboardReady} />
+      <Dashboard snapshot={snapshot} loadFailed={dashboardLoadFailed} />
       <TopSearchSection
         topic={topic}
-        setTopic={setTopic}
+        setTopic={handleTopicChange}
+        suggestedTopics={snapshot ? selectReportTopics(snapshot) : []}
         preferences={preferences}
         setPreferences={setPreferences}
         isGenerating={isStarting || pendingReport !== null}

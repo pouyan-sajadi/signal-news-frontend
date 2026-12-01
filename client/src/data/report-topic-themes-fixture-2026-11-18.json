@@ -1,0 +1,32 @@
+[
+  {
+    "topic": "Are cyberattacks outpacing defenses?",
+    "sources": [
+      {
+        "title": "Unauthenticated remote code execution in Nginx",
+        "source": "Hacker News Best",
+        "url": "https://www.wiz.io/blog/nginx-http2-rce-vulnerabilities"
+      },
+      {
+        "title": "Palmer Luckey warns AI-powered cyberattacks are outpacing defenses",
+        "source": "TechCrunch",
+        "url": "https://techcrunch.com/2026/11/18/palmer-luckey-warns-ai-powered-cyberattacks-are-outpacing-defenses-its-time-to-start-running/"
+      }
+    ]
+  },
+  {
+    "topic": "Nvidia’s latest leadership saga",
+    "sources": [
+      {
+        "title": "Nvidia’s rise, visualized",
+        "source": "The Verge",
+        "url": "https://www.theverge.com/tech/1035924/nvidia-visualized-revenue-profit-earnings-after-huang"
+      },
+      {
+        "title": "Palmer Luckey wants ousted Nvidia CEO Jensen Huang reinstated",
+        "source": "TechCrunch",
+        "url": "https://techcrunch.com/2026/11/18/palmer-luckey-thinks-china-is-thrilled-to-have-jensen-out-so-he-wants-the-ousted-nvidia-ceo-reinstated/"
+      }
+    ]
+  }
+]

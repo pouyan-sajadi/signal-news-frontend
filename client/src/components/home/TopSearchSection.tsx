@@ -6,6 +6,7 @@ import { TopicInput } from "./TopicInput"
 interface TopSearchSectionProps {
   topic: string
   setTopic: (topic: string) => void
+  suggestedTopics: string[]
   preferences: ReportPreferences
   setPreferences: (preferences: ReportPreferences) => void
   isGenerating: boolean
@@ -21,6 +22,7 @@ interface TopSearchSectionProps {
 export function TopSearchSection({
   topic,
   setTopic,
+  suggestedTopics,
   preferences,
   setPreferences,
   isGenerating,
@@ -56,6 +58,7 @@ export function TopSearchSection({
           <TopicInput
             value={topic}
             onChange={setTopic}
+            suggestedTopics={suggestedTopics}
             onGenerate={handleGenerateReport}
             preferences={preferences}
             onPreferencesChange={setPreferences}
