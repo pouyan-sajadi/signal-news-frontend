@@ -4,6 +4,8 @@ HeySignal is a daily briefing on the business of tech with an interactive dashbo
 
 [Open HeySignal](https://www.heysignal.app/)
 
+The [Pulse fetcher](https://github.com/pouyan-sajadi/tech_pulse_fetcher) writes daily snapshots to Supabase. The [FastAPI backend](https://github.com/pouyan-sajadi/signal-news-backend) serves the latest snapshot and runs Create a report jobs on demand.
+
 ## Today’s story
 
 The home page opens with a short introduction and a daily market deep dive when one is available. **The story** gives the sequence of events, **Who’s affected** explains the business impact, and **What to watch** covers the next 12 months, the next two to three years, and a development that could change the outlook.
@@ -15,17 +17,19 @@ The [market story component](client/src/components/dashboard/MarketDeepDiveCard.
 | Panel | What you can explore |
 | --- | --- |
 | GitHub Trending | A donut showing the language breakdown of trending repositories or stars earned today. Select a slice or its legend entry to see repository links and short descriptions. |
-| Product Hunt | A treemap sized by the number of products in each category. Select a category to see launch links and short descriptions. A product can appear in two categories. |
-| Prediction markets | Manifold Yes probabilities plotted against trading volume. Category filters update the volume breakdown, market ranks, and shortcuts to the highest volume market and the market closest to 50%. The plot keeps the same scale while you filter. |
+| Product Hunt | The day’s top three official ranks when leaderboard data is available, plus a treemap sized by the number of products in each category. Select a category to see launch links and short descriptions. A product can appear in two categories. |
+| Prediction markets | Polymarket movers from PredictionScan, plotted by market-implied probability and 24-hour USD trading volume. Select a market to see its outcome, 24-hour probability change, and source link. Category filters keep the plot on the same scale. Older Manifold snapshots still display with their original units. |
 | Headlines and topics | Expand headlines to read summaries and open the original reporting. Topic bars show editorial prominence scores out of 100. |
 
-The [Tech Pulse fetcher](https://github.com/pouyan-sajadi/tech_pulse_fetcher) produces the daily snapshot. Production builds load it from `GET /api/tech-pulse/latest`. The [dashboard adapter](client/src/api/dashboard.ts) validates each feed and uses native JSON parsing for probability and volume. Report requests use the shared parser that preserves large IDs.
+Production builds load a single daily snapshot from `GET /api/tech-pulse/latest`. The [dashboard adapter](client/src/api/dashboard.ts) validates each feed, allowing independent sections to display when optional data is unavailable. It uses native JSON parsing for probability and volume. Report requests use the shared parser that preserves large IDs.
 
-The Vite development server uses the [Nov 18, 2026 fixture](client/src/data/pulse-fixture-2026-11-18.json) and labels it as a preview. The build served by `npm run preview` uses the live endpoint configured at build time.
+The Vite development server labels the dashboard as a preview and combines a [November 18, 2026 snapshot](client/src/data/pulse-fixture-2026-11-18.json) with [Product Hunt ranks](client/src/data/product-hunt-leaderboard-fixture-2026-11-18.json) and [report topic themes](client/src/data/report-topic-themes-fixture-2026-11-18.json). The build served by `npm run preview` uses the API configured at build time.
 
 ## Create a report
 
-Enter a topic and optionally choose a focus, depth, and tone. The [report client](client/src/api/reports.ts) starts a job with `POST /process_news`, checks `GET /report-jobs/:job_id` for progress and results, and opens the finished report at `/report/:id`. The job keeps running on the backend while the user switches tabs. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders the result from Markdown and lets you copy the report link or export a PDF.
+Enter a topic or pick a **Trending topics** suggestion to fill the input. The [topic selector](client/src/lib/reportTopics.ts) shows up to three suggestions from the daily snapshot, with Today’s story first when available and distinct themes supported by at least two articles. Edit the topic or choose the focus, depth, and tone before submitting.
+
+The [report client](client/src/api/reports.ts) starts a job with `POST /process_news` and checks `GET /report-jobs/{job_id}` for progress and results. The [home page](client/src/pages/HomePage.tsx) opens the finished report at `/report/:id`. The backend job keeps running when you switch tabs or choose **Stop waiting**. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders Markdown with linked citations and lets you copy the report link or export a PDF.
 
 Signed-in users authenticate with Google through Supabase. The [history client](client/src/api/history.ts) saves their reports through the backend. Guests can generate reports and reopen them from history in the same browser session. Opening a copied link still requires access through the signed-in account or the original guest session.
 
@@ -47,13 +51,15 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 VITE_BACKEND_URL=http://127.0.0.1:8000
 ```
 
-`VITE_API_BASE_URL` is the base for relative requests such as the live dashboard endpoint. `VITE_BACKEND_URL` is used for report status and history requests. Set both to your [backend](https://github.com/pouyan-sajadi/signal-news-backend) when running the full flow. The local dashboard fixture works without a running FastAPI server.
+`VITE_API_BASE_URL` is the base for relative requests such as the live dashboard endpoint. `VITE_BACKEND_URL` is used to create reports, check progress, and load or save history. Set both to your [backend](https://github.com/pouyan-sajadi/signal-news-backend) when running the full flow. The local dashboard fixtures work without a running FastAPI server. To test Google sign-in, configure Google in Supabase and allow the local frontend origin as a redirect URL.
 
 ```sh
 npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173/). Run `npm run build` to write the production bundle to `client/dist`, then `npm run preview` to serve that bundle locally.
+
+After dashboard or report changes, use the development preview to check the sections with fixture data and run a production build. To exercise report creation and history, start the configured backend and check a report as a guest and as a signed-in user.
 
 ## Routes and deployment
 
