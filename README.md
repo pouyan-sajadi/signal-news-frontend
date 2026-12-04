@@ -29,7 +29,7 @@ The Vite development server labels the dashboard as a preview and combines a [No
 
 Enter a topic or pick a **Trending topics** suggestion to fill the input. The [topic selector](client/src/lib/reportTopics.ts) shows up to three suggestions from the daily snapshot, with Today’s story first when available and distinct themes supported by at least two articles. Edit the topic or choose the focus, depth, and tone before submitting.
 
-The [report client](client/src/api/reports.ts) starts a job with `POST /process_news` and checks `GET /report-jobs/{job_id}` for progress and results. The [home page](client/src/pages/HomePage.tsx) opens the finished report at `/report/:id`. The backend job keeps running when you switch tabs or choose **Stop waiting**. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders Markdown with linked citations and supports PDF export.
+The [report client](client/src/api/reports.ts) starts a job with `POST /process_news` and checks `GET /report-jobs/{job_id}` for progress and results. The [home page](client/src/pages/HomePage.tsx) opens the finished report at `/report/:id`. The backend job keeps running when you switch tabs or choose **Stop waiting**. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders Markdown with linked citations.
 
 Signed-in users authenticate with Google through Supabase. The [history client](client/src/api/history.ts) saves their reports through the backend. Guests can generate reports and reopen them from history in the same browser session.
 
