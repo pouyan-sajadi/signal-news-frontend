@@ -1,45 +1,100 @@
-import { useState } from "react"
-import { ChevronDown, ChevronUp, Settings2, HelpCircle } from "lucide-react"
+import { useState, type ReactElement } from "react"
+import { ChevronDown, ChevronUp, HelpCircle, Settings2 } from "lucide-react"
 import { Button } from "../ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { Slider } from "../ui/slider"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
-import { ReportPreferences } from "../../pages/HomePage"
+import { Tooltip, TooltipContent, TooltipPortal, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
+import type { ReportPreferences } from "../../pages/HomePage"
 
 interface PreferencesPanelProps {
   preferences: ReportPreferences
   onChange: (preferences: ReportPreferences) => void
 }
 
+const focusOptions = [
+  { value: "Just the Facts", description: "Focus on verifiable information and concrete data" },
+  { value: "Human Impact", description: "Focus on personal stories and community effects" },
+  { value: "The Clash", description: "Focus on the central dispute and each side's core arguments" },
+  { value: "Hidden Angles", description: "Focus on underreported context and overlooked details" },
+  { value: "The Money Trail", description: "Focus on financial data and economic stakeholders" },
+]
+
+const toneOptions = [
+  { value: "Grandma Mode", description: "Warm, wise, and easy-to-understand" },
+  { value: "Gen Z Mode", description: "Real, relevant, and actually interesting" },
+  { value: "Express Mode", description: "Maximum information density, zero fluff" },
+  { value: "Commentary Mode", description: "Sharp, insightful, and conversational" },
+]
+
+const depthOptions = {
+  1: { label: "Quick Summary", description: "A brief overview with only the key points." },
+  2: { label: "Balanced Report", description: "A balanced report with essential information." },
+  3: { label: "Deep Dive", description: "A comprehensive deep-dive with all available insights." },
+}
+
+function PreferenceHint({ description, children }: { description: string; children: ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipPortal>
+        <TooltipContent
+          collisionPadding={12}
+          className="z-[60] w-max max-w-[min(18rem,var(--radix-tooltip-content-available-width))] whitespace-normal text-xs"
+        >
+          {description}
+        </TooltipContent>
+      </TooltipPortal>
+    </Tooltip>
+  )
+}
+
+function PreferenceLabel({ label, description }: { label: string; description: string }) {
+  return (
+    <PreferenceHint description={description}>
+      <button type="button" className="flex cursor-help items-center gap-2 text-sm font-medium">
+        {label}
+        <HelpCircle aria-hidden="true" className="h-3 w-3 text-muted-foreground" />
+      </button>
+    </PreferenceHint>
+  )
+}
+
+interface PreferenceSelectProps {
+  label: string
+  description: string
+  options: Array<{ value: string; description: string }>
+  value: string
+  onChange: (value: string) => void
+}
+
+function PreferenceSelect({ label, description, options, value, onChange }: PreferenceSelectProps) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <PreferenceLabel label={label} description={description} />
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger aria-label={label}>
+          <SelectValue>{value}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <PreferenceHint key={option.value} description={option.description}>
+              <SelectItem value={option.value} textValue={option.value}>
+                <span className="flex items-center gap-2">
+                  {option.value}
+                  <HelpCircle aria-hidden="true" className="h-3 w-3 shrink-0 text-muted-foreground" />
+                </span>
+              </SelectItem>
+            </PreferenceHint>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 export function PreferencesPanel({ preferences, onChange }: PreferencesPanelProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-
-  const focusOptions = [
-    { value: "Just the Facts", tooltip: "Focus on verifiable information and concrete data" },
-    { value: "Human Impact", tooltip: "Focus on personal stories and community effects" },
-    { value: "The Clash", tooltip: "Focus on the central dispute and each side's core arguments" },
-    { value: "Hidden Angles", tooltip: "Focus on underreported context and overlooked details" },
-    { value: "The Money Trail", tooltip: "Focus on financial data and economic stakeholders" }
-  ]
-
-  const toneOptions = [
-    { value: "Grandma Mode", tooltip: "Warm, wise, and easy-to-understand" },
-    { value: "Gen Z Mode", tooltip: "Real, relevant, and actually interesting" },
-    { value: "Express Mode", tooltip: "Maximum information density, zero fluff" },
-    { value: "Commentary Mode", tooltip: "Sharp, insightful, and conversational" }
-  ]
-
-  const depthLabels = {
-    1: "Quick Summary",
-    2: "Balanced Report",
-    3: "Deep Dive"
-  }
-
-  const depthTooltips = {
-    1: "A brief overview with only the key points.",
-    2: "A balanced report with essential information.",
-    3: "A comprehensive deep-dive with all available insights."
-  }
+  const depth = depthOptions[preferences.depth as keyof typeof depthOptions] ?? depthOptions[1]
 
   return (
     <TooltipProvider>
@@ -60,119 +115,41 @@ export function PreferencesPanel({ preferences, onChange }: PreferencesPanelProp
           </Button>
 
           {isExpanded && (
-            <div className="mt-3 pb-4 space-y-6">
-              <div className="grid md:grid-cols-3 gap-6">
-                {/* Focus */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium">Focus</label>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">Choose the main perspective for your report</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={preferences.focus}
-                    onValueChange={(value) => onChange({ ...preferences, focus: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {focusOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          <div className="flex items-center justify-between w-full">
-                            <span>{option.value}</span>
-                            <Tooltip>
-                              <TooltipTrigger>
-                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help ml-2" />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs">{option.tooltip}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+            <div className="mt-3 grid gap-6 pb-4 md:grid-cols-3">
+              <PreferenceSelect
+                label="Focus"
+                description="Choose the main perspective for your report"
+                options={focusOptions}
+                value={preferences.focus}
+                onChange={(focus) => onChange({ ...preferences, focus })}
+              />
 
-                {/* Depth */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium">
-                      Depth: {depthLabels[preferences.depth as keyof typeof depthLabels]}
-                    </label>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">{depthTooltips[preferences.depth as keyof typeof depthTooltips]}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <div className="px-2">
+              <div className="space-y-2">
+                <PreferenceLabel label={`Depth: ${depth.label}`} description={depth.description} />
+                <div className="px-2">
+                  <PreferenceHint description={depth.description}>
                     <Slider
                       value={[preferences.depth]}
                       onValueChange={(value) => onChange({ ...preferences, depth: value[0] })}
                       min={1}
                       max={3}
                       step={1}
-                      className="w-full"
                     />
-                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                      <span>Quick</span>
-                      <span>Deep</span>
-                    </div>
+                  </PreferenceHint>
+                  <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                    <span>Quick</span>
+                    <span>Deep</span>
                   </div>
-                </div>
-
-                {/* Tone */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium">Tone</label>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">Select the writing style for your report</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={preferences.tone}
-                    onValueChange={(value) => onChange({ ...preferences, tone: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {toneOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          <div className="flex items-center justify-between w-full">
-                            <span>{option.value}</span>
-                            <Tooltip>
-                              <TooltipTrigger>
-                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help ml-2" />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs">{option.tooltip}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
+
+              <PreferenceSelect
+                label="Tone"
+                description="Select the writing style for your report"
+                options={toneOptions}
+                value={preferences.tone}
+                onChange={(tone) => onChange({ ...preferences, tone })}
+              />
             </div>
           )}
         </div>

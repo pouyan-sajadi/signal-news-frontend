@@ -57,9 +57,9 @@ export function HomePage() {
   const [pendingReport, setPendingReport] = useState(readPendingReport)
   const [topic, setTopic] = useState(pendingReport?.topic ?? "")
   const [preferences, setPreferences] = useState<ReportPreferences>(pendingReport?.preferences ?? {
-    focus: "Just the Facts",
+    focus: "Hidden Angles",
     depth: 1,
-    tone: "Express Mode"
+    tone: "Grandma Mode"
   })
   const [isStarting, setIsStarting] = useState(false)
   const [connectionInterrupted, setConnectionInterrupted] = useState(false)
