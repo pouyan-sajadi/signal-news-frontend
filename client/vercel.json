@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/api/report-sharing/:path*", "destination": "https://signal-news-backend.onrender.com/api/report-sharing/:path*" },
+    { "source": "/s/:shareId", "destination": "https://signal-news-backend.onrender.com/s/:shareId" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

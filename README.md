@@ -29,9 +29,11 @@ The Vite development server labels the dashboard as a preview and combines a [No
 
 Enter a topic or pick a **Trending topics** suggestion to fill the input. The [topic selector](client/src/lib/reportTopics.ts) shows up to three suggestions from the daily snapshot, with Today’s story first when available and distinct themes supported by at least two articles. Edit the topic or choose the focus, depth, and tone before submitting.
 
-The [report client](client/src/api/reports.ts) starts a job with `POST /process_news` and checks `GET /report-jobs/{job_id}` for progress and results. The [home page](client/src/pages/HomePage.tsx) opens the finished report at `/report/:id`. The backend job keeps running when you switch tabs or choose **Stop waiting**. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders Markdown with linked citations and lets you copy the report link or export a PDF.
+The [report client](client/src/api/reports.ts) starts a job with `POST /process_news` and checks `GET /report-jobs/{job_id}` for progress and results. The [home page](client/src/pages/HomePage.tsx) opens the finished report at `/report/:id`. The backend job keeps running when you switch tabs or choose **Stop waiting**. The browser can resume checking after a brief connection loss or a reload in the same tab. The report page renders Markdown with linked citations.
 
-Signed-in users authenticate with Google through Supabase. The [history client](client/src/api/history.ts) saves their reports through the backend. Guests can generate reports and reopen them from history in the same browser session. Opening a copied link still requires access through the signed-in account or the original guest session.
+Signed-in users authenticate with Google through Supabase. The [history client](client/src/api/history.ts) saves their reports through the backend. Guests can generate reports and reopen them from history in the same browser session.
+
+Use **Share report** and **Create share link** to publish a read-only, unlisted copy. Anyone with the new `/s/:id` link can open it without signing in. The dialog supports copying the link, opening the LinkedIn share composer, and turning the link off. Turn off the link before removing a report from history or closing its guest session if you want to revoke access. Older guest reports need to be generated again to enable sharing.
 
 ## Run locally
 
@@ -70,6 +72,9 @@ After dashboard or report changes, use the development preview to check the sect
 | `/#dashboard-section` | Tech dashboard |
 | `/#top-search-section` | Create a report |
 | `/report/:id` | Report by job ID |
+| `/s/:id` | Unlisted shared copy with a social link preview |
 | `/about`, `/privacy-policy`, `/terms-of-service` | Site information and policies |
 
 Vercel deploys the frontend from `main`. [Vercel rewrites](client/vercel.json) let React Router handle direct links. The [blue H SVG](client/public/favicon.svg) is shared by the header and the browser tab.
+
+Deploy the shared reports database migration and backend routes before the frontend. Vercel forwards sharing requests and public shared pages to Render so social crawlers receive preview metadata in the HTML. Vite dev proxies these paths to the local backend on port 8000.

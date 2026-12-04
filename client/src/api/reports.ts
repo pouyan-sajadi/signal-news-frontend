@@ -9,6 +9,7 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 export interface FinalReportData {
   topic: string;
   refined_topic?: string;
+  share_proof?: string;
   agent_details: {
     search: any[]; // Adjust types as per actual data
     profiling: any[];
@@ -52,7 +53,10 @@ export async function startReport(topic: string, preferences: ReportPreferences)
   if (typeof data?.job_id !== 'string' || !data.job_id) {
     throw new ReportSearchError("We couldn’t start your report. Try again in a moment.");
   }
-  return data.job_id as string;
+  return {
+    jobId: data.job_id as string,
+    shareKey: typeof data.share_key === "string" ? data.share_key : undefined,
+  };
 }
 
 function waitForNextCheck(delay: number, signal: AbortSignal) {
@@ -83,6 +87,7 @@ export async function waitForReport(
   jobId: string,
   signal: AbortSignal,
   onProgress: (update: ReportProgress | null) => void,
+  shareKey?: string,
 ): Promise<FinalReportData> {
   const url = `${BACKEND_URL}/report-jobs/${encodeURIComponent(jobId)}`;
   let retryDelay = 3_000;
@@ -90,7 +95,11 @@ export async function waitForReport(
   while (!signal.aborted) {
     let update: ReportStatus;
     try {
-      const response = await api.get(url, { signal, timeout: 10_000 });
+      const response = await api.get(url, {
+        signal,
+        timeout: 10_000,
+        headers: shareKey ? { "X-Report-Key": shareKey } : undefined,
+      });
       update = response.data;
     } catch (error) {
       if (signal.aborted) break;
