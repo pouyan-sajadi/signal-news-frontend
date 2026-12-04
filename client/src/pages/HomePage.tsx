@@ -23,6 +23,7 @@ export interface ReportPreferences {
 
 interface PendingReport {
   jobId: string
+  shareKey?: string
   topic: string
   preferences: ReportPreferences
 }
@@ -103,7 +104,7 @@ export function HomePage() {
 
   useEffect(() => {
     if (!pendingReport) return
-    const { jobId, topic, preferences } = pendingReport
+    const { jobId, shareKey, topic, preferences } = pendingReport
     const controller = new AbortController()
     trackingController.current = controller
 
@@ -112,13 +113,14 @@ export function HomePage() {
       if (!update) return
       if (reportSteps.includes(update.step)) setCurrentStep(update.step)
       if (update.refined_topic) setRefinedTopic(update.refined_topic)
-    })
+    }, shareKey)
       .then(finalReport => {
         if (controller.signal.aborted) return
         storePendingReport(null)
         setPendingReport(null)
         const report: Report = {
           job_id: jobId,
+          share_proof: finalReport.share_proof,
           user_preferences: preferences,
           final_report_data: finalReport.agent_details,
           selected_source_count: finalReport.agent_details.selection?.length,
@@ -160,8 +162,8 @@ export function HomePage() {
     setCurrentStep(null)
 
     try {
-      const jobId = await startReport(searchTopic, preferences)
-      const job = { jobId, topic: searchTopic, preferences }
+      const started = await startReport(searchTopic, preferences)
+      const job = { ...started, topic: searchTopic, preferences }
       storePendingReport(job)
       setPendingReport(job)
     } catch (error) {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { useParams, useNavigate, useLocation } from "react-router-dom"
-import { ArrowLeft, Link2, Download } from "lucide-react"
+import { ArrowLeft, Download } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { ReportContent } from "../components/report/ReportContent"
+import { ShareReportDialog } from "../components/report/ShareReportDialog"
 import { useToast } from "../hooks/useToast"
 
 import { getReport } from "../api/reports";
@@ -11,6 +12,7 @@ import html2pdf from 'html2pdf.js';
 
 export interface Report {
   job_id: string;
+  share_proof?: string;
   topic: string;
   refined_topic?: string; // Make it optional for backward compatibility
   selected_source_count?: number;
@@ -97,19 +99,6 @@ export function ReportPage() {
 
     fetchReport();
   }, [id, navigate, toast, location.state]);
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      toast({ title: "Report link copied" })
-    } catch {
-      toast({
-        title: "Couldn’t copy the link",
-        description: "Copy the address from your browser.",
-        variant: "destructive",
-      })
-    }
-  }
 
   const handleExportPdf = async () => {
     if (!report) {
@@ -225,10 +214,7 @@ export function ReportPage() {
           Back to home
         </Button>
         <div className="report-tools">
-          <Button variant="ghost" size="sm" onClick={handleCopyLink} className="gap-2">
-            <Link2 className="h-4 w-4" />
-            Copy link
-          </Button>
+          <ShareReportDialog key={report.job_id} report={report} />
           <Button variant="outline" size="sm" onClick={handleExportPdf} className="gap-2">
             <Download className="h-4 w-4" />
             Export PDF
