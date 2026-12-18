@@ -15,7 +15,11 @@
 }
 
 .market-map .hm-board {
-  padding: 16px clamp(12px, 3.1cqi, 20px) 13px;
+  --hm-gutter: clamp(12px, 3.1cqi, 20px);
+  padding: 0 var(--hm-gutter) 13px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   color: var(--hm-ink);
   font-size: 13px;
   line-height: 1.4;
@@ -27,7 +31,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 10px;
-  min-height: 32px;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--hm-gutter));
+  padding: 16px 20px 12px;
   flex-wrap: wrap;
 }
 
@@ -50,7 +56,7 @@
 }
 
 .market-map .hm-strip {
-  margin: 10px 0 12px;
+  margin: 10px 0 10px;
 }
 .market-map .hm-strip .hm-quote + .hm-quote,
 .market-map .hm-macro button + button {
@@ -61,6 +67,8 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
+  flex: 1;
+  grid-auto-rows: 1fr;
 }
 
 .market-map .hm-quote {
@@ -70,7 +78,7 @@
   justify-content: center;
   gap: 4px;
   min-width: 0;
-  min-height: 55px;
+  min-height: 49px;
   text-align: center;
 }
 .market-map .hm-quilt .hm-quote {
@@ -151,16 +159,7 @@
   align-items: baseline;
   gap: 2px 9px;
 }
-@container (max-width: 355px) {
-  .market-map h3 {
-    font-size: 20px;
-  }
-  .market-map .hm-quote-name {
-    font-size: 11px;
-  }
-  .market-map .hm-macro button {
-    font-size: 11px;
-  }
+@container (max-width: 310px) {
   .market-map .hm-quilt {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -170,5 +169,16 @@
   }
   .market-map .hm-quilt .hm-quote:last-child {
     grid-column: span 2;
+  }
+}
+@container (max-width: 355px) {
+  .market-map h3 {
+    font-size: 20px;
+  }
+  .market-map .hm-quote-name {
+    font-size: 11px;
+  }
+  .market-map .hm-macro button {
+    font-size: 11px;
   }
 }

@@ -7,9 +7,9 @@ import { MarketMap } from '@/components/dashboard/MarketMap'
 import { MarketPredictions } from '@/components/dashboard/MarketPredictions'
 import { ProductHuntInsights, ProductHuntTopLaunches } from '@/components/dashboard/ProductHuntInsights'
 
-function DashboardPanel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function DashboardPanel({ title, hint, className = '', children }: { title: string; hint?: string; className?: string; children: ReactNode }) {
   return (
-    <section className="scan-module">
+    <section className={`scan-module ${className}`}>
       <header className="module-head">
         <h3>{title}</h3>
         {hint && <p>{hint}</p>}
@@ -78,24 +78,20 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
         {loadFailed && !snapshot && <MarketMap data={null} />}
         {snapshot && (
           <div className="scan-grid">
-            <DashboardPanel title="GitHub Trending" hint="Activity by language">
+            <MarketMap data={snapshot.marketMap} />
+            <DashboardPanel title="Headlines" className="headlines-panel">
+              <StoryList stories={snapshot.hotTopics} />
+            </DashboardPanel>
+            <DashboardPanel title="Prediction markets" className="scan-wide" hint={snapshot.predictionSource === 'PredictionScan' ? 'Polymarket via PredictionScan' : snapshot.predictionSource ?? undefined}>
+              <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
+            </DashboardPanel>
+            <DashboardPanel title="GitHub Trending" hint="Activity by language" className="github-panel">
               <GitHubTrending languages={snapshot.languages} />
             </DashboardPanel>
             <DashboardPanel title="Product Hunt" hint={snapshot.productHuntLeaderboard ? undefined : 'Launches by category'}>
               {snapshot.productHuntLeaderboard && <ProductHuntTopLaunches leaderboard={snapshot.productHuntLeaderboard} />}
               <ProductHuntInsights categories={snapshot.launchCategories} />
             </DashboardPanel>
-            <div className="scan-wide">
-              <DashboardPanel title="Prediction markets" hint={snapshot.predictionSource === 'PredictionScan' ? 'Polymarket via PredictionScan' : snapshot.predictionSource ?? undefined}>
-                <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
-              </DashboardPanel>
-            </div>
-            <div>
-              <DashboardPanel title="Headlines">
-                <StoryList stories={snapshot.hotTopics} />
-              </DashboardPanel>
-            </div>
-            <MarketMap data={snapshot.marketMap} />
           </div>
         )}
       </section>

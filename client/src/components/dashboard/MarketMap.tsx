@@ -83,14 +83,16 @@ function QuoteTile({ label, symbol, status }: { label: string; symbol: string; s
     <div className="hm-quote">
       <span className="hm-quote-name">{label}</span>
       {status === 'ready' ? (
-        createElement(widgetName, { symbol, 'hide-background': '' })
+        // The widget supports a custom display name. Use an invisible label here
+        // because our own sector label sits directly above the percentage.
+        createElement(widgetName, { symbol, 'hide-background': '', 'preserve-text': '' }, '\u200b')
       ) : (
         <a
           href={`https://www.tradingview.com/symbols/${symbol.replace(':', '-')}/`}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {symbol.split(':')[1]} ↗
+          <span className="sr-only">{label} quote</span>— ↗
         </a>
       )}
     </div>
@@ -105,7 +107,7 @@ export function MarketMap({ data }: { data: MarketSnapshot | null }) {
   return (
     <section className="market-map scan-module" aria-label="Markets and economy">
       <div className="hm-board">
-        <header className="hm-title">
+        <header className="module-head hm-title">
           <h3>Markets &amp; economy</h3>
           <span className="hm-status">Intraday · delayed</span>
         </header>
@@ -126,7 +128,7 @@ export function MarketMap({ data }: { data: MarketSnapshot | null }) {
         </div>
         <footer className="hm-foot">
           <span>
-            ETF daily changes ·{' '}
+            Daily change ·{' '}
             {status === 'loading'
               ? 'Loading quotes…'
               : status === 'unavailable'
