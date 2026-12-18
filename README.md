@@ -19,11 +19,14 @@ The [market story component](client/src/components/dashboard/MarketDeepDiveCard.
 | GitHub Trending | A donut showing the language breakdown of trending repositories or stars earned today. Select a slice or its legend entry to see repository links and short descriptions. |
 | Product Hunt | The day’s top three official ranks when leaderboard data is available, plus a treemap sized by the number of products in each category. Select a category to see launch links and short descriptions. A product can appear in two categories. |
 | Prediction markets | Polymarket movers from PredictionScan, plotted by market-implied probability and 24-hour USD trading volume. Select a market to see its outcome, 24-hour probability change, and source link. Category filters keep the plot on the same scale. Older Manifold snapshots still display with their original units. |
-| Headlines and topics | Expand headlines to read summaries and open the original reporting. Topic bars show editorial prominence scores out of 100. |
+| Headlines | Expand headlines to read summaries and open the original reporting. |
+| Markets & economy | Switch between daily, weekly and monthly changes for three US indexes and eleven sector ETFs. Select a tile to compare periods or an economic reading to see its date and source. |
 
 Production builds load a single daily snapshot from `GET /api/tech-pulse/latest`. The [dashboard adapter](client/src/api/dashboard.ts) validates each feed, allowing independent sections to display when optional data is unavailable. It uses native JSON parsing for probability and volume. Report requests use the shared parser that preserves large IDs.
 
-The Vite development server labels the dashboard as a preview and combines a [November 18, 2026 snapshot](client/src/data/pulse-fixture-2026-11-18.json) with [Product Hunt ranks](client/src/data/product-hunt-leaderboard-fixture-2026-11-18.json) and [report topic themes](client/src/data/report-topic-themes-fixture-2026-11-18.json). The build served by `npm run preview` uses the API configured at build time.
+The [market map](client/src/components/dashboard/MarketMap.tsx) consumes the optional `market_map` snapshot supplied by the [daily collector](https://github.com/pouyan-sajadi/tech_pulse_fetcher). The browser never needs a market API key. The collector can publish the three official economic indicators independently. Unavailable sectors are excluded from the count, and older snapshots without this section give Headlines the full row.
+
+The Vite development server labels the dashboard as a preview and combines a [November 18, 2026 snapshot](client/src/data/pulse-fixture-2026-11-18.json) with [Product Hunt ranks](client/src/data/product-hunt-leaderboard-fixture-2026-11-18.json), [report topic themes](client/src/data/report-topic-themes-fixture-2026-11-18.json) and a [December 17 market map](client/src/data/market-map-fixture-2026-12-17.json) from the design preview. The build served by `npm run preview` uses the API configured at build time.
 
 ## Create a report
 

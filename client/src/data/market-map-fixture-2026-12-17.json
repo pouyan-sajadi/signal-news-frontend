@@ -1,0 +1,98 @@
+{
+  "as_of": "2026-12-17",
+  "comparisons": {
+    "day": "2026-12-16",
+    "week": "2026-12-10",
+    "month": "2026-11-17"
+  },
+  "returns": {
+    "XLK": {
+      "day": 5.71,
+      "week": 7.32,
+      "month": 1.36
+    },
+    "XLE": {
+      "day": 2.62,
+      "week": -5.02,
+      "month": -7.37
+    },
+    "XLI": {
+      "day": 2.2,
+      "week": 0.73,
+      "month": -0.67
+    },
+    "XLC": {
+      "day": 2.13,
+      "week": 1.45,
+      "month": 5.57
+    },
+    "XLF": {
+      "day": 2.03,
+      "week": -0.77,
+      "month": -4.94
+    },
+    "XLU": {
+      "day": 1.81,
+      "week": -0.37,
+      "month": -1.61
+    },
+    "XLY": {
+      "day": 1.79,
+      "week": 0.87,
+      "month": -1.49
+    },
+    "XLB": {
+      "day": 1.11,
+      "week": -2.57,
+      "month": -4.66
+    },
+    "XLRE": {
+      "day": 1.03,
+      "week": 1.94,
+      "month": 1.42
+    },
+    "XLV": {
+      "day": 0.83,
+      "week": -1.02,
+      "month": -4.02
+    },
+    "XLP": {
+      "day": 0.34,
+      "week": -2.1,
+      "month": -3.76
+    },
+    "SP500": {
+      "day": 3.19,
+      "week": 2.13,
+      "month": -1.96
+    },
+    "NASDAQCOM": {
+      "day": 4.14,
+      "week": 4.65,
+      "month": 0.38
+    },
+    "DJIA": {
+      "day": 2.21,
+      "week": -0.36,
+      "month": -3.52
+    }
+  },
+  "macro": {
+    "cpi": {
+      "date": "2026-11-01",
+      "value": 3.7
+    },
+    "jobs": {
+      "date": "2026-11-01",
+      "value": 4.0,
+      "previous_date": "2026-10-01",
+      "previous": 4.1
+    },
+    "treasury": {
+      "date": "2026-12-17",
+      "value": 4.99,
+      "previous_date": "2026-12-16",
+      "previous": 4.9
+    }
+  }
+}

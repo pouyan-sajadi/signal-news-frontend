@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import type { DashboardSnapshot, NewsBriefStory } from '@/api/dashboard'
 import { GitHubTrending } from '@/components/dashboard/GitHubTrending'
 import { MarketDeepDiveCard } from '@/components/dashboard/MarketDeepDiveCard'
+import { MarketMap } from '@/components/dashboard/MarketMap'
 import { MarketPredictions } from '@/components/dashboard/MarketPredictions'
 import { ProductHuntInsights, ProductHuntTopLaunches } from '@/components/dashboard/ProductHuntInsights'
 
@@ -44,25 +45,6 @@ function StoryList({ stories }: { stories: NewsBriefStory[] }) {
   )
 }
 
-function KeywordBars({ keywords }: { keywords: DashboardSnapshot['keywords'] }) {
-  if (!keywords.length) return <p className="module-empty">No topic scores in this update.</p>
-
-  return (
-    <div className="keyword-list">
-      {[...keywords].sort((a, b) => b.score - a.score).map(item => (
-        <details className="keyword-row" key={item.word}>
-          <summary>
-            <span>{item.word}</span>
-            <span className="bar-track" aria-hidden="true"><span className="bar-fill" style={{ width: `${item.score}%` }} /></span>
-            <span className="keyword-score">{item.score}</span>
-          </summary>
-          {item.description && <p>{item.description}</p>}
-        </details>
-      ))}
-    </div>
-  )
-}
-
 function DashboardDate({ createdAt }: { createdAt: string | null }) {
   if (!createdAt) return null
   const date = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(createdAt))
@@ -87,7 +69,7 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
         <div className="section-heading">
           <div>
             <h2 id="scan-title">Tech dashboard</h2>
-            <p className="section-subheading">See what’s trending in code, new products, and tech news.</p>
+            <p className="section-subheading">See what’s moving in code, new products, tech news and markets.</p>
           </div>
           <DashboardDate createdAt={snapshot?.createdAt ?? null} />
         </div>
@@ -103,16 +85,16 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
               <ProductHuntInsights categories={snapshot.launchCategories} />
             </DashboardPanel>
             <div className="scan-wide">
-            <DashboardPanel title="Prediction markets" hint={snapshot.predictionSource === 'PredictionScan' ? 'Polymarket via PredictionScan' : snapshot.predictionSource ?? undefined}>
-              <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
+              <DashboardPanel title="Prediction markets" hint={snapshot.predictionSource === 'PredictionScan' ? 'Polymarket via PredictionScan' : snapshot.predictionSource ?? undefined}>
+                <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
               </DashboardPanel>
             </div>
-            <DashboardPanel title="Headlines">
-              <StoryList stories={snapshot.hotTopics} />
-            </DashboardPanel>
-            <DashboardPanel title="Topics in the news" hint="Prominence score out of 100">
-              <KeywordBars keywords={snapshot.keywords} />
-            </DashboardPanel>
+            <div className={snapshot.marketMap ? undefined : 'scan-wide'}>
+              <DashboardPanel title="Headlines">
+                <StoryList stories={snapshot.hotTopics} />
+              </DashboardPanel>
+            </div>
+            {snapshot.marketMap && <MarketMap data={snapshot.marketMap} />}
           </div>
         )}
       </section>
