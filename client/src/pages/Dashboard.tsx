@@ -75,6 +75,7 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
         </div>
         {isLoading && <p className="module-empty" role="status">Loading the dashboard…</p>}
         {loadFailed && <p className="load-note" role="status">The dashboard couldn’t load. Reload to try again.</p>}
+        {loadFailed && !snapshot && <MarketMap data={null} />}
         {snapshot && (
           <div className="scan-grid">
             <DashboardPanel title="GitHub Trending" hint="Activity by language">
@@ -89,12 +90,12 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
                 <MarketPredictions predictions={snapshot.predictions} source={snapshot.predictionSource} />
               </DashboardPanel>
             </div>
-            <div className={snapshot.marketMap ? undefined : 'scan-wide'}>
+            <div>
               <DashboardPanel title="Headlines">
                 <StoryList stories={snapshot.hotTopics} />
               </DashboardPanel>
             </div>
-            {snapshot.marketMap && <MarketMap data={snapshot.marketMap} />}
+            <MarketMap data={snapshot.marketMap} />
           </div>
         )}
       </section>
