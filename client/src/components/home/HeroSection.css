@@ -1,0 +1,130 @@
+.signal-hero {
+  --drift: 0px;
+  --zoom: 0;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  color: #f8fbff;
+  background: #0e2340;
+  min-height: clamp(360px, 38vw, 553px);
+}
+
+.hero-copy {
+  position: relative;
+  margin: 0 auto;
+  padding-block: clamp(55px, 6.1vw, 93px);
+  transform: translateY(calc(var(--drift) * .046));
+}
+.hero-copy h1 {
+  color: #fcfcf6;
+  font: 500 clamp(50px, 7.4vw, 116px)/.94 var(--display);
+  letter-spacing: -.058em;
+}
+.hero-copy p {
+  color: #edf4ff;
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.5;
+  margin: 23px 0 25px;
+  letter-spacing: -.006em;
+  text-wrap: balance;
+}
+.hero-copy p span { white-space: nowrap; }
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 45px;
+  border-radius: 5px;
+  padding: 0 16px;
+  gap: 15px;
+  color: var(--navy);
+  background: var(--signal);
+  font-size: 14px;
+  font-weight: 650;
+  transition: background .2s;
+}
+.hero-link:focus-visible { outline-color: var(--signal) !important; }
+.hero-link:hover { background: #e9faa6; }
+
+/* Anchor the layers and radio pulse to the tip of the mast in each crop. */
+.broadcast-scene {
+  --mast-x: 79.7%;
+  --mast-y: 20.6%;
+  --rise: 11.75%;
+  --diameter: 74%;
+  position: absolute;
+  pointer-events: none;
+  height: 100%;
+  min-width: 100%;
+  aspect-ratio: 1440 / 553;
+  left: var(--mast-x);
+  transform: translateX(calc(-1 * var(--mast-x)));
+}
+.broadcast-scene picture, .broadcast-tower {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.broadcast-scene img { width: 100%; height: 100%; }
+.broadcast-scene .broadcast-sky {
+  top: calc(-1 * var(--rise));
+  transform: translateY(calc(var(--drift) * .196)) scale(calc(1 + var(--zoom) * .132));
+  transform-origin: var(--mast-x) 29%;
+}
+.broadcast-horizon {
+  transform: translateY(calc(var(--drift) * .119)) scale(calc(1 + var(--zoom) * .052));
+  transform-origin: var(--mast-x) 68%;
+}
+.broadcast-tower { transform: translateY(calc(var(--drift) * .061)); }
+.broadcast-beacon, .broadcast-waves i {
+  position: absolute;
+  left: var(--mast-x);
+  top: var(--mast-y);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.broadcast-beacon {
+  background: #f6ffbf;
+  width: clamp(4px, .42vw, 6px);
+  box-shadow: 0 0 5px 1px #fff6bb99, 0 0 14px 3px #e3fa8666;
+}
+.broadcast-waves i { width: var(--diameter); border: 1px solid #fffcdd; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .broadcast-sky { animation: sunrise 2.25s cubic-bezier(.22,.62,.26,1) both; }
+  .broadcast-waves.emitting i { animation: broadcast 3.6s cubic-bezier(.24,.48,.39,.98) both; }
+  .broadcast-waves.emitting i:nth-child(2) { animation-delay: .32s; }
+  .broadcast-waves.emitting i:nth-child(3) { animation-delay: .64s; }
+}
+@keyframes sunrise { from { translate: 0 6%; } to { translate: 0 0; } }
+@keyframes broadcast {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.015); }
+  6% { opacity: .65; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@media (max-width: 940px) and (min-width: 641px) {
+  .signal-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #0c2342bf, transparent 65%);
+    z-index: -1;
+  }
+  .broadcast-scene { z-index: -2; }
+  .hero-copy p { max-width: 265px; }
+}
+@media (max-width: 640px) {
+  .signal-hero { min-height: clamp(455px, 122vw, 531px); align-items: start; }
+  .broadcast-scene {
+    --mast-x: 78.9%;
+    --mast-y: 56.35%;
+    --rise: 7.35%;
+    --diameter: 146%;
+    aspect-ratio: 390 / 476;
+  }
+  .hero-copy { padding-block: clamp(26px, 8vw, 43px) 196px; }
+  .hero-copy h1 { font-size: clamp(40px, 12.6vw, 68px); line-height: 1; }
+  .hero-copy p { font-size: 14px; max-width: 252px; margin: 14px 0 18px; }
+  .hero-link { font-size: 13px; min-height: 43px; padding: 0 13px; gap: 12px; }
+}

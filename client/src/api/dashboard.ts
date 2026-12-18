@@ -1,4 +1,5 @@
 import api from './api'
+import { parseMarketMap } from '@/lib/marketMap'
 import { parseMarketDeepDive } from '@/types/marketDeepDive'
 
 export interface NewsBriefStory {
@@ -190,14 +191,6 @@ function adaptSnapshot(response: unknown) {
     const sources = getNewsBriefSources(theme.sources)
     return title && sources.length >= 2 ? [{ title, sources }] : []
   })
-  const keywords = list(cloud.keywords).flatMap(entry => {
-    const keyword = record(entry)
-    const word = label(keyword.text)
-    const score = nonNegative(keyword.value)
-    return word && score !== null && score > 0 && score <= 100
-      ? [{ word, score, description: label(keyword.desc) }]
-      : []
-  })
   const rawDate = label(root.created_at)
   const predictionScan = Array.isArray(pulse.prediction_markets)
   const predictions = predictionScan
@@ -212,7 +205,7 @@ function adaptSnapshot(response: unknown) {
     productHuntLeaderboard: getProductHuntLeaderboard(pulse.product_hunt_leaderboard),
     hotTopics,
     reportTopicThemes,
-    keywords,
+    marketMap: parseMarketMap(pulse.market_map),
     predictions,
     predictionSource,
     createdAt: rawDate && !Number.isNaN(new Date(rawDate).getTime()) ? rawDate : null,
@@ -223,15 +216,17 @@ export type DashboardSnapshot = ReturnType<typeof adaptSnapshot>
 
 export async function getDashboardData() {
   if (import.meta.env.DEV) {
-    const [{ default: fixture }, { default: leaderboard }, { default: reportTopicThemes }] = await Promise.all([
+    const [{ default: fixture }, { default: leaderboard }, { default: reportTopicThemes }, { default: marketMap }] = await Promise.all([
       import('@/data/pulse-fixture-2026-11-18.json'),
       import('@/data/product-hunt-leaderboard-fixture-2026-11-18.json'),
       import('@/data/report-topic-themes-fixture-2026-11-18.json'),
+      import('@/data/market-map-fixture-2026-12-17.json'),
     ])
     return adaptSnapshot({
       ...fixture,
       pulse_data: {
         ...fixture.pulse_data,
+        market_map: marketMap,
         product_hunt_leaderboard: leaderboard,
         news_word_cloud: { ...fixture.pulse_data.news_word_cloud, report_topic_themes: reportTopicThemes },
       },
