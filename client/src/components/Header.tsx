@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 
 const destinations = [
   { label: 'Today’s story', id: 'market-story' },
-  { label: 'Tech dashboard', id: 'dashboard-section' },
+  { label: 'Daily dashboard', id: 'dashboard-section' },
   { label: 'Create a report', id: 'top-search-section' },
 ]
 

@@ -75,7 +75,7 @@ export function HeroSection() {
       <div className="hero-copy page-width">
         <h1 id="hero-title">
           See what matters
-          <br /> in tech.
+          <br /> in tech and markets.
         </h1>
         <p>
           <span>One big story. The wider pulse.</span> <span>Your own questions.</span>
