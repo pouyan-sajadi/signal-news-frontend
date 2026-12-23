@@ -220,7 +220,7 @@ export async function getDashboardData() {
       import('@/data/pulse-fixture-2026-11-18.json'),
       import('@/data/product-hunt-leaderboard-fixture-2026-11-18.json'),
       import('@/data/report-topic-themes-fixture-2026-11-18.json'),
-      import('@/data/market-map-fixture-2026-12-17.json'),
+      import('@/data/market-map-fixture-2026-12-23.json'),
     ])
     return adaptSnapshot({
       ...fixture,
