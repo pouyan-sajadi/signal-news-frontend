@@ -38,7 +38,7 @@ export function TopSearchSection({
     <section id="top-search-section" className="search-section" tabIndex={-1} aria-labelledby="report-entry-title">
       <div className="search-intro">
         <h2 id="report-entry-title">Create a report</h2>
-        <p className="section-subheading">Ask a question and get a report with sources.</p>
+        <p className="section-subheading">Get the bigger picture on any news story in one read.</p>
       </div>
       <div className="search-form-wrap">
         {searchError && (

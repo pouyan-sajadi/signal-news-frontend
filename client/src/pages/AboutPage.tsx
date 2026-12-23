@@ -23,7 +23,7 @@ export function AboutPage() {
             </p>
           </li>
           <li className="about-feature">
-            <h3><Link to="/#dashboard-section">Tech dashboard</Link></h3>
+            <h3><Link to="/#dashboard-section">Daily dashboard</Link></h3>
             <p>
               See where attention is building. Scan GitHub Trending, Product Hunt launches, tech headlines,
               and Polymarket odds to spot patterns worth a closer look.

@@ -19,7 +19,7 @@
 }
 .hero-copy h1 {
   color: #fcfcf6;
-  font: 500 clamp(50px, 7.4vw, 116px)/.94 var(--display);
+  font: 500 clamp(50px, 6.3vw, 102px)/.94 var(--display);
   letter-spacing: -.058em;
 }
 .hero-copy p {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Radio } from 'lucide-react'
 import type { DashboardSnapshot, NewsBriefStory } from '@/api/dashboard'
 import { GitHubTrending } from '@/components/dashboard/GitHubTrending'
 import { MarketDeepDiveCard } from '@/components/dashboard/MarketDeepDiveCard'
@@ -19,6 +19,34 @@ function DashboardPanel({ title, hint, className = '', children }: { title: stri
   )
 }
 
+function StorySources({ sources }: { sources: NewsBriefStory['sources'] }) {
+  if (!sources.length) return null
+  return (
+    <div className="source-row">
+      {sources.map(source => (
+        <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" aria-label={source.title}>
+          {source.source || new URL(source.url).hostname}<ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function LeadHeadline({ story }: { story: NewsBriefStory }) {
+  return (
+    <article className="market-card">
+      <header>
+        <p className="flex items-center gap-2 font-semibold">
+          <Radio className="h-4 w-4" aria-hidden="true" /> Lead headline
+        </p>
+        <h2 id="market-title">{story.title}</h2>
+        <p>{story.summary}</p>
+      </header>
+      <StorySources sources={story.sources} />
+    </article>
+  )
+}
+
 function StoryList({ stories }: { stories: NewsBriefStory[] }) {
   if (!stories.length) return <p className="module-empty">No headlines in this update.</p>
 
@@ -29,15 +57,7 @@ function StoryList({ stories }: { stories: NewsBriefStory[] }) {
           <details>
             <summary>{story.title}<ChevronDown size={17} aria-hidden="true" /></summary>
             <p className="news-summary">{story.summary}</p>
-            {story.sources.length > 0 && (
-              <div className="source-row">
-                {story.sources.map(source => (
-                  <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" aria-label={source.title}>
-                    {source.source || new URL(source.url).hostname}<ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            )}
+            <StorySources sources={story.sources} />
           </details>
         </li>
       ))}
@@ -53,11 +73,14 @@ function DashboardDate({ createdAt }: { createdAt: string | null }) {
 
 export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapshot | null; loadFailed: boolean }) {
   const isLoading = !snapshot && !loadFailed
+  const leadHeadline = snapshot?.hotTopics[0]
 
   return (
     <div className="signal-page">
       <section className="market-section" id="market-story" tabIndex={-1} aria-labelledby="market-title" aria-busy={isLoading}>
-        {snapshot?.marketDeepDive ? <MarketDeepDiveCard brief={snapshot.marketDeepDive} /> : (
+        {snapshot?.marketDeepDive ? <MarketDeepDiveCard brief={snapshot.marketDeepDive} /> : leadHeadline ? (
+          <LeadHeadline story={leadHeadline} />
+        ) : (
           <div className="market-missing">
             <h2 id="market-title">Today’s story</h2>
             <p role="status">{isLoading ? 'Loading today’s story…' : 'No market deep dive in this update.'}</p>
@@ -68,7 +91,7 @@ export function Dashboard({ snapshot, loadFailed }: { snapshot: DashboardSnapsho
       <section id="dashboard-section" className="daily-scan" tabIndex={-1} aria-labelledby="scan-title" aria-busy={isLoading}>
         <div className="section-heading">
           <div>
-            <h2 id="scan-title">Tech dashboard</h2>
+            <h2 id="scan-title">Daily dashboard</h2>
             <p className="section-subheading">See what’s moving in code, new products, tech news and markets.</p>
           </div>
           <DashboardDate createdAt={snapshot?.createdAt ?? null} />

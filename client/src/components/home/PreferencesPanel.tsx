@@ -109,7 +109,7 @@ export function PreferencesPanel({ preferences, onChange }: PreferencesPanelProp
           >
             <div className="flex items-center gap-2">
               <Settings2 className="h-4 w-4" />
-              <span className="font-medium">Report preferences</span>
+              <span className="font-medium">Personalize your report</span>
             </div>
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
